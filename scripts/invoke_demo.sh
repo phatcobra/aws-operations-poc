@@ -2,10 +2,11 @@
 # Exercise the three demonstration scenarios against the deployed Lambda and
 # print the resulting DynamoDB evidence for each.
 #
+# Manual counterpart to scripts/verify_live.py (which CD runs automatically).
 # Requires an identity with lambda:InvokeFunction on aws-operations-poc-worker
-# and dynamodb:Query on aws-operations-poc-runs (the aws-operations-poc-cfn /
-# claude-poc deploy identity intentionally does NOT have these -- see
-# docs/AWS_BOUNDARY.md).
+# and dynamodb:Query on aws-operations-poc-runs. The GitHub CD role has exactly
+# these grants; the CloudFormation service role is not meant for this. See
+# docs/AWS_BOUNDARY.md.
 set -euo pipefail
 
 FUNCTION_NAME="aws-operations-poc-worker"

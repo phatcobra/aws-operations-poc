@@ -4,9 +4,9 @@ This document records the verified security boundary for the public portfolio PO
 
 ## Current verified state
 
-The application stack `aws-operations-poc-main` is deployed in `us-east-2` and the end-to-end CD path is working.
+The application stack `aws-operations-poc-main` was deployed in `us-east-2`, and the end-to-end CD path was verified on 2026-09-17. That is the most recent recorded verification. This document makes no claim about the stack's state after that date.
 
-Verified production proof:
+Verified production proof (last infrastructure change):
 
 - commit: [`35f0c05287e71d28e95416c415d7d29e4fc7aede`](https://github.com/phatcobra/aws-operations-poc/commit/35f0c05287e71d28e95416c415d7d29e4fc7aede)
 - successful CD run: [35247841207](https://github.com/phatcobra/aws-operations-poc/actions/runs/35247841207)
@@ -14,7 +14,9 @@ Verified production proof:
 - deployment identity: `arn:aws:sts::660838763909:assumed-role/aws-operations-poc-github-deploy-role/GitHubActions`
 - CloudWatch operator dashboard: `aws-operations-poc-operations`
 
-That run successfully completed OIDC authentication, CloudFormation deployment, live normal/transient/permanent execution proof, DynamoDB evidence verification, CloudWatch log verification, and proof-artifact upload.
+Run 35247841207 successfully completed OIDC authentication, CloudFormation deployment, live normal/transient/permanent execution proof, DynamoDB evidence verification, CloudWatch log verification, and proof-artifact upload.
+
+A later run, [35281741892](https://github.com/phatcobra/aws-operations-poc/actions/runs/35281741892) for commit `65f0bd1`, found no stack changes and re-ran the full live proof with result `pass`.
 
 GitHub Actions records only non-secret OIDC trust claims. The observed claims for the verified production deployment were:
 
@@ -95,7 +97,7 @@ The deployment boundary includes:
 - `iam:PassRole` only for `aws-operations-poc-cfn-role` to CloudFormation;
 - `lambda:InvokeFunction` only for `aws-operations-poc-worker`;
 - `dynamodb:Query` only for `aws-operations-poc-runs`;
-- `logs:FilterLogEvents` only for `/aws/lambda/aws-operations-poc-worker`.
+- `logs:FilterLogEvents` only for `/aws/lambda/aws-operations-poc-worker`. The public-site workflow also uses this role and permission to build the sanitized status snapshot.
 
 `sts:GetCallerIdentity` is used only to record the assumed-role ARN in the evidence artifact.
 
@@ -137,7 +139,7 @@ The verified production run proved:
 - persisted DynamoDB attempt history matched the exact expected transitions;
 - matching CloudWatch structured events were present for every scenario.
 
-The successful proof artifact contains `live-evidence.json` and non-secret `oidc-claims.json`. The artifact is tied to the deployed commit and retained by GitHub Actions for 30 days.
+The successful proof artifact contains `live-evidence.json` and non-secret `oidc-claims.json`. The artifact is tied to the deployed commit and retained by GitHub Actions for 30 days. The artifacts for the runs above have expired. Verbatim copies of their `live-evidence.json` output are archived in [`docs/evidence/`](evidence/).
 
 ## Cost and blast-radius controls
 

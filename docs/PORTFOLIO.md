@@ -6,12 +6,14 @@ I built an AWS system that checks the weather every hour without me. If a reques
 
 ## Verified deployment
 
-Production proof is available from the successful GitHub Actions CD run for commit `35f0c05287e71d28e95416c415d7d29e4fc7aede`:
+Production proof comes from successful GitHub Actions CD runs on 2026-09-17:
 
-- run: https://github.com/phatcobra/aws-operations-poc/actions/runs/35247841207
-- result: `pass`
+- last infrastructure change, commit `35f0c05287e71d28e95416c415d7d29e4fc7aede`: https://github.com/phatcobra/aws-operations-poc/actions/runs/35247841207
+- latest verified run, commit `65f0bd1` (stack unchanged; full live proof re-run): https://github.com/phatcobra/aws-operations-poc/actions/runs/35281741892
+- result: `pass` in both
 - deployment identity: `aws-operations-poc-github-deploy-role/GitHubActions`
 - dashboard: `aws-operations-poc-operations`
+- verbatim evidence JSON: [`docs/evidence/`](evidence/) (the 30-day Actions artifacts have expired)
 
 The live proof verified:
 
@@ -81,18 +83,24 @@ Built and deployed an AWS operations lab using Python, Lambda, EventBridge, Dyna
 
 Built an event-driven AWS workload with GitHub OIDC CI/CD, CloudFormation, CloudWatch monitoring/dashboarding, deterministic failure injection, bounded recovery, and auditable runtime evidence.
 
+## AI-operations framing (for AI / AI-ops roles)
+
+Built and ran an unattended AWS workload with bounded automatic recovery, a post-deploy acceptance test run against live AWS, and status reporting that fails closed. Every outcome is backed by a machine-readable evidence trail. These operating practices carry over directly to running AI/LLM-backed services.
+
 ## Interview talking points
 
 **Why weather data?**  The domain is intentionally simple and public. The project is about operating a reliable AWS workload, not building a complex data product.
 
 **Why DynamoDB evidence if CloudWatch already logs?**  Logs are operational telemetry; DynamoDB provides a durable queryable attempt history grouped by `run_id`. The two evidence paths make recovery behavior independently inspectable.
 
-**Why no platform retry on EventBridge?**  The Lambda owns a single bounded retry policy. Disabling EventBridge target retries prevents multiplicative retry behavior and makes the maximum number of attempts deterministic.
+**Why no platform retry on EventBridge?**  The Lambda owns a single bounded retry policy. Disabling EventBridge target retries prevents EventBridge from multiplying it. The honest caveat: Lambda's own async-invocation retries are left at their default. They can apply only if the function itself errors (for example, a timeout), because the handler catches every attempt failure and returns. The README's "Known limitations" section covers this; the next step would be setting `MaximumRetryAttempts: 0` on the function's event-invoke config.
 
 **How is deployment authenticated?**  GitHub requests a short-lived OIDC token and assumes one AWS role scoped to this repository/environment. No static AWS access key is stored in GitHub.
 
-**How do you prove it works?**  The CD pipeline invokes the deployed function in three modes, asserts the exact DynamoDB sequence, verifies matching CloudWatch events, and uploads a JSON evidence artifact tied to the commit SHA.
+**How do you prove it works?**  The CD pipeline invokes the deployed function in three modes and asserts the exact DynamoDB sequence. It confirms that CloudWatch events for each run arrived, then uploads a JSON evidence artifact tied to the commit SHA. Copies of that evidence are archived in `docs/evidence/` and checked by a unit test.
 
 **Why have both a CloudWatch dashboard and a public page?** They serve different audiences. CloudWatch is the operator interface inside AWS. The public experience explains the system interactively, lets visitors inspect sanitized evidence, and reveals technical depth as requested. Its interactions stay in the browser; it adds no second AWS workload.
 
-**How is cost controlled?**  The workload runs hourly at 128 MB, DynamoDB is on-demand, logs expire after 14 days, the dashboard reuses existing CloudWatch telemetry, the public dashboard is static, and the design avoids always-on application compute and network infrastructure.
+**How is cost controlled?**  The workload runs hourly at 128 MB, and DynamoDB is on-demand. Logs expire after 14 days, and the dashboard reuses existing CloudWatch telemetry. The public page is static, and the design avoids always-on application compute and network infrastructure.
+
+**How does this relate to AI operations?**  There is no model in this project, and I wouldn't claim otherwise. The relevant part is the operating discipline that AI-backed services need. External calls fail, so retries are bounded and every attempt is recorded. Deployments are accepted only after automated checks against the live system. Status reporting fails closed rather than showing a stale green. Cost and permissions are constrained by design.

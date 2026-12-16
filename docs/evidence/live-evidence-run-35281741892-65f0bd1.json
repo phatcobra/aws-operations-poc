@@ -1,0 +1,80 @@
+{
+  "verified_at": "2026-09-17T22:23:39.590500+00:00",
+  "region": "us-east-2",
+  "deployment_identity": "arn:aws:sts::660838763909:assumed-role/aws-operations-poc-github-deploy-role/GitHubActions",
+  "function": "aws-operations-poc-worker",
+  "table": "aws-operations-poc-runs",
+  "log_group": "/aws/lambda/aws-operations-poc-worker",
+  "scenarios": {
+    "normal": {
+      "run_id": "a5b041ce-1337-4706-a353-320636b5fedf",
+      "final_status": "success",
+      "final_attempt": 1,
+      "recovery_state": "not_needed",
+      "persisted_attempts": [
+        {
+          "attempt_number": 1,
+          "status": "success",
+          "recovery_state": "not_needed",
+          "timestamp": "2026-09-17T22:23:40.598468+00:00",
+          "latency_ms": "833.23"
+        }
+      ],
+      "cloudwatch_log_events": 2
+    },
+    "transient": {
+      "run_id": "c6640518-7b16-4648-a63e-6ecf711a1256",
+      "final_status": "success",
+      "final_attempt": 2,
+      "recovery_state": "recovered",
+      "persisted_attempts": [
+        {
+          "attempt_number": 1,
+          "status": "failure",
+          "recovery_state": "retrying",
+          "timestamp": "2026-09-17T22:23:47.162947+00:00",
+          "latency_ms": "0.03"
+        },
+        {
+          "attempt_number": 2,
+          "status": "success",
+          "recovery_state": "recovered",
+          "timestamp": "2026-09-17T22:23:47.702157+00:00",
+          "latency_ms": "470.49"
+        }
+      ],
+      "cloudwatch_log_events": 3
+    },
+    "permanent": {
+      "run_id": "94de3ba3-cb8d-4c36-acc0-efd01036e05b",
+      "final_status": "failure",
+      "final_attempt": 3,
+      "recovery_state": "exhausted",
+      "persisted_attempts": [
+        {
+          "attempt_number": 1,
+          "status": "failure",
+          "recovery_state": "retrying",
+          "timestamp": "2026-09-17T22:23:57.365627+00:00",
+          "latency_ms": "0.03"
+        },
+        {
+          "attempt_number": 2,
+          "status": "failure",
+          "recovery_state": "retrying",
+          "timestamp": "2026-09-17T22:23:57.902331+00:00",
+          "latency_ms": "0.05"
+        },
+        {
+          "attempt_number": 3,
+          "status": "failure",
+          "recovery_state": "exhausted",
+          "timestamp": "2026-09-17T22:23:58.922338+00:00",
+          "latency_ms": "0.05"
+        }
+      ],
+      "cloudwatch_log_events": 4
+    }
+  },
+  "result": "pass"
+}
