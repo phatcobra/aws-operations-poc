@@ -34,7 +34,9 @@ GitHub Actions records only non-secret OIDC trust claims. The observed claims fo
 }
 ```
 
-The earlier `sts:AssumeRoleWithWebIdentity` failure is resolved. AWS now accepts the exact GitHub OIDC subject above and the production workflow assumes the project deployment role successfully.
+The September run assumed the role with this subject. The [December 16 run](https://github.com/phatcobra/aws-operations-poc/actions/runs/49873875711) presented the same subject but AWS denied role assumption. The policy below records the expected configuration. Verify the current role and provider in IAM before any repair. Keep the exact subject and audience. Do not widen trust to a wildcard or re-run the entire bootstrap to diagnose access.
+
+Use [AWS access check](../.github/workflows/aws-preflight.yml) on main to test the role with a validation-only session. A successful check proves template validation and stack visibility. Only explicit CD runs test the live workload.
 
 ## Project roles
 

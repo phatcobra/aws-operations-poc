@@ -1,45 +1,283 @@
 {
   "schema_version": 2,
-  "generated_at": null,
+  "generated_at": "2026-09-17T22:24:28.754251+00:00",
   "status": "unknown",
-  "status_message": "No verified public snapshot is available yet.",
-  "last_scheduled_run_at": null,
+  "status_message": "Archived deployment evidence. Current health is unknown.",
+  "last_scheduled_run_at": "2026-09-17T21:35:32.493435+00:00",
   "heartbeat": {
     "state": "unknown",
-      "message": "The helper has not checked in yet."
+    "message": "Historical sample only."
   },
-  "recent_runs": [],
+  "recent_runs": [
+    {
+      "at": "2026-09-17T22:23:58.922338+00:00",
+      "trigger": "verification",
+      "result": "exhausted",
+      "attempts": 3,
+      "latency_ms": 0.05,
+      "attempt_history": [
+        {
+          "attempt": 1,
+          "status": "failure",
+          "recovery_state": "retrying"
+        },
+        {
+          "attempt": 2,
+          "status": "failure",
+          "recovery_state": "retrying"
+        },
+        {
+          "attempt": 3,
+          "status": "failure",
+          "recovery_state": "exhausted"
+        }
+      ]
+    },
+    {
+      "at": "2026-09-17T22:23:47.702157+00:00",
+      "trigger": "verification",
+      "result": "recovered",
+      "attempts": 2,
+      "latency_ms": 470.49,
+      "attempt_history": [
+        {
+          "attempt": 1,
+          "status": "failure",
+          "recovery_state": "retrying"
+        },
+        {
+          "attempt": 2,
+          "status": "success",
+          "recovery_state": "recovered"
+        }
+      ]
+    },
+    {
+      "at": "2026-09-17T22:23:40.598468+00:00",
+      "trigger": "verification",
+      "result": "success",
+      "attempts": 1,
+      "latency_ms": 833.23,
+      "attempt_history": [
+        {
+          "attempt": 1,
+          "status": "success",
+          "recovery_state": "not_needed"
+        }
+      ]
+    },
+    {
+      "at": "2026-09-17T21:35:32.493435+00:00",
+      "trigger": "automatic",
+      "result": "success",
+      "attempts": 1,
+      "latency_ms": 866.45,
+      "attempt_history": [
+        {
+          "attempt": 1,
+          "status": "success",
+          "recovery_state": "not_needed"
+        }
+      ]
+    },
+    {
+      "at": "2026-09-17T20:35:32.505068+00:00",
+      "trigger": "automatic",
+      "result": "success",
+      "attempts": 1,
+      "latency_ms": 485.83,
+      "attempt_history": [
+        {
+          "attempt": 1,
+          "status": "success",
+          "recovery_state": "not_needed"
+        }
+      ]
+    },
+    {
+      "at": "2026-09-17T20:06:00.979513+00:00",
+      "trigger": "verification",
+      "result": "exhausted",
+      "attempts": 3,
+      "latency_ms": 0.04,
+      "attempt_history": [
+        {
+          "attempt": 1,
+          "status": "failure",
+          "recovery_state": "retrying"
+        },
+        {
+          "attempt": 2,
+          "status": "failure",
+          "recovery_state": "retrying"
+        },
+        {
+          "attempt": 3,
+          "status": "failure",
+          "recovery_state": "exhausted"
+        }
+      ]
+    },
+    {
+      "at": "2026-09-17T20:05:50.039571+00:00",
+      "trigger": "verification",
+      "result": "recovered",
+      "attempts": 2,
+      "latency_ms": 487.4,
+      "attempt_history": [
+        {
+          "attempt": 1,
+          "status": "failure",
+          "recovery_state": "retrying"
+        },
+        {
+          "attempt": 2,
+          "status": "success",
+          "recovery_state": "recovered"
+        }
+      ]
+    },
+    {
+      "at": "2026-09-17T20:05:39.478836+00:00",
+      "trigger": "verification",
+      "result": "success",
+      "attempts": 1,
+      "latency_ms": 649.51,
+      "attempt_history": [
+        {
+          "attempt": 1,
+          "status": "success",
+          "recovery_state": "not_needed"
+        }
+      ]
+    },
+    {
+      "at": "2026-09-17T20:01:55.499566+00:00",
+      "trigger": "verification",
+      "result": "exhausted",
+      "attempts": 3,
+      "latency_ms": 0.05,
+      "attempt_history": [
+        {
+          "attempt": 1,
+          "status": "failure",
+          "recovery_state": "retrying"
+        },
+        {
+          "attempt": 2,
+          "status": "failure",
+          "recovery_state": "retrying"
+        },
+        {
+          "attempt": 3,
+          "status": "failure",
+          "recovery_state": "exhausted"
+        }
+      ]
+    },
+    {
+      "at": "2026-09-17T20:01:44.725669+00:00",
+      "trigger": "verification",
+      "result": "recovered",
+      "attempts": 2,
+      "latency_ms": 477.56,
+      "attempt_history": [
+        {
+          "attempt": 1,
+          "status": "failure",
+          "recovery_state": "retrying"
+        },
+        {
+          "attempt": 2,
+          "status": "success",
+          "recovery_state": "recovered"
+        }
+      ]
+    },
+    {
+      "at": "2026-09-17T20:01:40.356935+00:00",
+      "trigger": "verification",
+      "result": "success",
+      "attempts": 1,
+      "latency_ms": 814.07,
+      "attempt_history": [
+        {
+          "attempt": 1,
+          "status": "success",
+          "recovery_state": "not_needed"
+        }
+      ]
+    },
+    {
+      "at": "2026-09-17T19:58:26.369656+00:00",
+      "trigger": "verification",
+      "result": "exhausted",
+      "attempts": 3,
+      "latency_ms": 0.04,
+      "attempt_history": [
+        {
+          "attempt": 1,
+          "status": "failure",
+          "recovery_state": "retrying"
+        },
+        {
+          "attempt": 2,
+          "status": "failure",
+          "recovery_state": "retrying"
+        },
+        {
+          "attempt": 3,
+          "status": "failure",
+          "recovery_state": "exhausted"
+        }
+      ]
+    }
+  ],
   "checks": [
     {
       "id": "automatic_runs",
       "label": "Hourly check",
       "state": "unknown",
-      "message": "Waiting for the helper's first update."
+      "message": "Historical sample only."
     },
     {
       "id": "failure_recovery",
       "label": "Failure recovery",
-      "state": "unknown",
-      "message": "Waiting for the latest proof."
+      "state": "pass",
+      "message": "A temporary problem cleared on the second try."
     },
     {
       "id": "safety_limit",
       "label": "Safety limit",
-      "state": "unknown",
-      "message": "Waiting for the latest proof."
+      "state": "pass",
+      "message": "A problem that did not clear stopped after three tries."
     },
     {
       "id": "monitoring",
       "label": "Monitoring",
       "state": "unknown",
-      "message": "Waiting for a live snapshot."
+      "message": "Historical sample only."
     }
   ],
   "proof": {
-    "state": "unknown",
-    "source": "unavailable",
-    "verified_at": null,
-    "message": "The latest verified deployment will appear here.",
-    "url": "https://github.com/phatcobra/aws-operations-poc/actions"
+    "state": "verified",
+    "source": "evidence_artifact",
+    "verified_at": "2026-09-17T22:23:39.590500+00:00",
+    "message": "All three scenarios passed live verification.",
+    "url": "https://github.com/phatcobra/aws-operations-poc/actions/runs/35281741892",
+    "scenarios": {
+      "normal": {
+        "result": "success",
+        "attempts": 1
+      },
+      "transient": {
+        "result": "recovered",
+        "attempts": 2
+      },
+      "permanent": {
+        "result": "exhausted",
+        "attempts": 3
+      }
+    }
   }
 }

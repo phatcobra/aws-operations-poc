@@ -1,0 +1,54 @@
+name: AWS access check
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/aws-preflight.yml
+      - .github/workflows/cd.yml
+      - infra/template.yaml
+      - src/app.py
+
+permissions:
+  contents: read
+
+jobs:
+  preflight:
+    if: github.ref == 'refs/heads/main' && github.repository == 'phatcobra/aws-operations-poc'
+    runs-on: ubuntu-24.04
+    environment: production
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Render the deployment template
+        run: python3 scripts/render_template.py
+      - name: Request a validation-only session for the exact deployment role
+        uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
+        with:
+          aws-region: us-east-2
+          role-to-assume: arn:aws:iam::660838763909:role/aws-operations-poc-github-deploy-role
+          role-session-name: preflight-${{ github.run_id }}
+          allowed-account-ids: "660838763909"
+          role-duration-seconds: 900
+          retry-max-attempts: 2
+          inline-session-policy: >-
+            {"Version":"2012-10-17","Statement":[
+              {"Effect":"Allow","Action":"cloudformation:ValidateTemplate","Resource":"*"},
+              {"Effect":"Allow","Action":"cloudformation:DescribeStacks","Resource":"arn:aws:cloudformation:us-east-2:660838763909:stack/aws-operations-poc-main/*"}
+            ]}
+      - name: Verify identity and template without provisioning anything
+        run: |
+          set -euo pipefail
+          test "$(aws sts get-caller-identity --query Account --output text)" = "660838763909"
+          aws cloudformation validate-template --template-body file://infra/template.rendered.yaml --query Description
+      - name: Check existing stack without creating or updating it
+        run: |
+          set -euo pipefail
+          status=$(aws cloudformation describe-stacks --stack-name aws-operations-poc-main --query 'Stacks[0].StackStatus' --output text)
+          echo "Existing stack status: $status"
+          case "$status" in CREATE_COMPLETE|UPDATE_COMPLETE) ;; *) exit 1 ;; esac
