@@ -30,19 +30,19 @@ python3 "$RENDER_SCRIPT"
 echo "==> Validating rendered template"
 aws cloudformation validate-template --template-body "file://$TEMPLATE_RENDERED" >/dev/null
 
-STACK_STATUS="$(aws cloudformation describe-stacks --stack-name "$STACK_NAME" \
-  --query 'Stacks[0].StackStatus' --output text 2>/dev/null || echo "MISSING")"
-echo "==> Current stack status: $STACK_STATUS"
-
-if [[ "$STACK_STATUS" == "MISSING" ]]; then
-  ACTION="create-stack"
-elif [[ "$STACK_STATUS" == "ROLLBACK_COMPLETE" ]]; then
-  echo "==> Stack is in ROLLBACK_COMPLETE; deleting before recreate"
-  aws cloudformation delete-stack --stack-name "$STACK_NAME" --role-arn "$CFN_ROLE_ARN"
-  aws cloudformation wait stack-delete-complete --stack-name "$STACK_NAME"
+# A denial, expired session or network error must never trigger provisioning.
+if STACK_STATUS="$(aws cloudformation describe-stacks --stack-name "$STACK_NAME" \
+  --query 'Stacks[0].StackStatus' --output text 2>&1)"; then
+  echo "==> Current stack status: $STACK_STATUS"
+  case "$STACK_STATUS" in
+    CREATE_COMPLETE|UPDATE_COMPLETE|UPDATE_ROLLBACK_COMPLETE) ACTION="update-stack" ;;
+    *) echo "Stack requires operator review. No resources changed." >&2; exit 1 ;;
+  esac
+elif [[ "$STACK_STATUS" == *"(ValidationError)"*"Stack with id $STACK_NAME does not exist"* ]]; then
   ACTION="create-stack"
 else
-  ACTION="update-stack"
+  printf '%s\n' "$STACK_STATUS" >&2
+  exit 1
 fi
 
 echo "==> $ACTION on $STACK_NAME"

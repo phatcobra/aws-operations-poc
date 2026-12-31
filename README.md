@@ -9,7 +9,7 @@
 
 **What it is:** A small, unattended AWS workload. It calls a public API every hour, retries failures up to a fixed limit, and records every attempt. The pipeline that deploys it also tests its failure behavior against the live system. The weather data doesn't matter. Operating the workload reliably is the point.
 
-**What it proves:** A code change goes through tests, CloudFormation validation, and keyless (OIDC) deployment. After each deploy, CD deliberately breaks the live workload in two ways. It then checks the result in DynamoDB and CloudWatch. If the system didn't recover or stop exactly as specified, the deployment fails.
+**How releases work.** Routine changes go through offline tests and CloudFormation linting. Explicit live releases use short-lived GitHub OIDC credentials. After each deploy, CD deliberately breaks the live workload in two ways. It then checks the result in DynamoDB and CloudWatch. If the system didn't recover or stop exactly as specified, the deployment fails.
 
 ### The three scenarios
 
@@ -34,7 +34,7 @@ The permanent case matters as much as the recovery case. It proves that retries 
 |---|---|
 | **Automation** | EventBridge hourly schedule → Lambda with no human in the loop ([`infra/template.yaml`](infra/template.yaml)); repeatable deploys ([`scripts/deploy.sh`](scripts/deploy.sh)) |
 | **Monitoring / observability** | Structured JSON logs, CloudFormation-managed CloudWatch dashboard, heartbeat-staleness alarm, per-attempt DynamoDB records |
-| **CI/CD** | GitHub Actions: offline tests + `cfn-lint` on every push; CD on `main` via GitHub OIDC with no stored AWS keys ([`.github/workflows/`](.github/workflows/)) |
+| **CI/CD** | GitHub Actions: offline tests + `cfn-lint` on every push; Pages after passing CI, manual AWS CD on `main` via GitHub OIDC with no stored AWS keys ([`.github/workflows/`](.github/workflows/)) |
 | **Bounded recovery** | `MAX_ATTEMPTS=3`, exponential backoff, deterministic fault injection ([`src/app.py`](src/app.py)) |
 | **Evidence** | Post-deploy acceptance test against live AWS; machine-readable proof; sanitized public status that fails closed ([`scripts/verify_live.py`](scripts/verify_live.py), [`scripts/publish_status.py`](scripts/publish_status.py)) |
 | **Security & cost** | Project-scoped IAM, application stack creates no IAM resources, 128 MB Lambda, on-demand DynamoDB, 14-day log retention ([`docs/AWS_BOUNDARY.md`](docs/AWS_BOUNDARY.md)) |
@@ -66,6 +66,7 @@ CD uploaded `live-evidence.json` and the non-secret `oidc-claims.json` as a 30-d
 GitHub change
 → deterministic tests
 → CloudFormation validation
+→ explicit live release request
 → GitHub OIDC authentication
 → AWS deployment
 → scheduled Lambda workload
@@ -84,7 +85,7 @@ GitHub change
 ```mermaid
 flowchart LR
     G[GitHub main] --> CI[GitHub Actions CI]
-    G --> CD[GitHub Actions CD]
+    G -->|approved dispatch| CD[GitHub Actions CD]
     CD --> OIDC[GitHub OIDC]
     OIDC --> CFN[CloudFormation]
     CFN --> L[Lambda: aws-operations-poc-worker]
@@ -215,15 +216,17 @@ Simulation and real evidence are kept separate:
 - The deployment summary is validated from the exact CD run's downloaded evidence artifact. A URL alone is not proof.
 - Missing, invalid, future-dated, or older-than-two-hour snapshots fail closed to *unknown*. Historical evidence remains readable.
 
-The public-site workflow runs after each successful main-branch CD and checks out that exact SHA. It reads the run's proof artifact, then uses the project-scoped OIDC role to read the existing Lambda log group (`logs:FilterLogEvents`). It publishes only allowlisted fields. No raw logs, run IDs, ARNs, credentials, or error details are published. The page makes no AWS calls and has no invoke, fault-injection, or mutation controls. The owner can also dispatch a manual refresh; without an attached artifact, it publishes proof as *unknown*.
+After CI passes on main, GitHub Pages publishes the simulation with a dated, sanitized snapshot from the September deployment. The archive keeps its original timestamps and always reports current health as unknown.
 
-The page is published only by CD or manual dispatch, so a recent snapshot exists only after a recent CD run or manual refresh. The page shows *unknown* at other times; this is intentional.
+After a successful manual AWS release, the live publisher checks out the release commit, reads that run’s proof artifact and queries the existing Lambda log group with a read-only session. It publishes only allowlisted fields. The owner can also request a manual snapshot. Without a proof artifact, the new snapshot reports verification as unknown. The next routine publication restores the dated archive.
 
 ## CI/CD
 
 **CI** ([`ci.yml`](.github/workflows/ci.yml)) runs on every push and pull request without AWS credentials. It runs the Node public-page tests and the offline Python unit tests. It renders the deployable CloudFormation template from the tested Lambda source and lints it with `cfn-lint`. It also parse-checks the PowerShell admin bootstrap.
 
-**CD** ([`cd.yml`](.github/workflows/cd.yml)) runs only on `main` under the `production` environment. It repeats the tests, deploys through `scripts/deploy.sh`, runs the live proof, and uploads the evidence. It authenticates with GitHub OIDC as:
+**AWS access check** ([`aws-preflight.yml`](.github/workflows/aws-preflight.yml)) tests the production role on relevant main changes or manual dispatch. Its restricted session can validate the rendered template and describe the existing stack. It cannot deploy or invoke the workload. On Dec 16, [run 49873875711](https://github.com/phatcobra/aws-operations-poc/actions/runs/49873875711) stopped at AWS authorization. Check the latest [access run](https://github.com/phatcobra/aws-operations-poc/actions/workflows/aws-preflight.yml) separately from historical deployment evidence.
+
+**CD** ([`cd.yml`](.github/workflows/cd.yml)) requires manual dispatch on `main`, confirmation of potential costs, and the `production` environment. It repeats the tests, deploys through `scripts/deploy.sh`, runs the live proof, and uploads the evidence. It authenticates with GitHub OIDC as:
 
 ```text
 arn:aws:iam::660838763909:role/aws-operations-poc-github-deploy-role
@@ -242,7 +245,7 @@ sub = repo:phatcobra@69565195/aws-operations-poc@1372530555:environment:producti
 ref = refs/heads/main
 ```
 
-AWS trusts that exact subject. See [`docs/AWS_BOUNDARY.md`](docs/AWS_BOUNDARY.md) for the trust policy and IAM boundary.
+The September deployment used that exact subject. See [`docs/AWS_BOUNDARY.md`](docs/AWS_BOUNDARY.md) for the trust policy and IAM boundary.
 
 ## Security model
 
@@ -282,7 +285,7 @@ Requires Python 3.12 and Node 22+. No AWS credentials are needed.
 
 ```bash
 python3 -m venv .venv && . .venv/bin/activate
-pip install -r requirements-dev.txt cfn-lint
+pip install -r requirements-dev.txt
 
 python3 -m unittest discover -s tests -v   # handler, verifier, publisher, archived evidence
 node --test tests/site.test.mjs            # public page model + DOM checks
